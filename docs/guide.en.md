@@ -75,7 +75,7 @@ A standard retargeting run takes 3 files (camera and music are optional):
 
 - For maximum fidelity (direct rendering), save the default **Full** version via **Save VMD**.
 - If you plan to hand-edit the motion in MMD, first run a reduction preset (e.g. **Standard**) under **Finishing → Keyframes**, then save while **Reduced** is selected.
-  - **The version buttons above Save switch between Full, Reduced, and Held. Whichever version is currently active is what gets saved.**
+  - **The version buttons above Save switch between Full, Reduced, and Held. Whichever version is currently active is what gets saved.** Each one shows its keyframe count and file size.
 - In MMD, load and select your target model, move the timeline to **frame 0**, and drag the saved `.vmd` onto the model (ideally with no existing motion data).
 
 ### Converting Poses (`.vpd`)
@@ -141,7 +141,7 @@ Faces drawn twice in the same place (often named like “hair+”) belong to the
 - **Cloth swing (`0–40 cm`, default `16 cm`)**: Physics cloth whose maximum joint sway falls within this distance counts as close-fitting. Manually added skirts within this limit block hands completely; skirts swinging farther push hands out at most ~5 cm from the body.
 - **Elbow sphere (`0–15 cm`, sized automatically from the model's elbow)**: Keeps the orange elbow sphere out of the torso without moving the hand. Increase for bulky sleeves, decrease if elbows flare out, or set to `0 cm` to disable.
 - **Upper arm length (`0–100%`, default `50%`)**: How much of the upper arm, measured from the elbow, stays out of the torso. Upper arms clip easily into models with a broad or large chest; try about `70%` for them. Closer to the shoulder there is hardly any room to give way. `0%` leaves the upper arm alone.
-- **Upper arm radius and Forearm radius (`0–15 cm`, starting at the size of the arm itself, without coats or sleeves; the upper arm is usually a little thicker than the forearm)**: How thick the arm counts as. Increase if the arm still lies too close or a sleeve clips; decrease if it is pushed out too far. The upper arm stays out of torso and head, the forearm out of skirts as well. By default upper arms give way only by turning the elbow; once you change their radius, straight arms move outward as a whole too.
+- **Upper arm radius and Forearm radius (`0–15 cm`, starting at the size of the arm itself, without coats or sleeves; the upper arm is usually a little thicker than the forearm)**: How thick the arm counts as. Increase if the arm still lies too close or a sleeve clips; decrease if it is pushed out too far. The upper arm stays out of torso and head, the forearm out of skirts as well. With a free hand the arm moves outward, the forearm keeps its direction and the hand goes along (up to about 30 degrees); when the hand lies on the body or face, only the elbow turns and the hand stays. To keep hands where they are, set **Upper arm length** to `0%`.
 - Bent arms give way by turning the elbow while the hand stays in place. Straight arms have no elbow to turn and stay as they are by default. What already touches the body in the source motion may do so here too.
 - Click **Reset auto-detect** to revert all edits on the current model.
 
@@ -274,9 +274,9 @@ Found in the left **Project** card (and **Save project…** after conversion). *
 
 Retargeting produces a **Full** version (keys on almost every frame, the most precise). To get an editable key count without losing the full version, open **Finishing → Keyframes**:
 
-- **Tolerance (`2–40 mm`, default `8 mm`) & Presets**: **Finest (`2 mm`)**, **Fine (`4 mm`)**, **Standard (`8 mm`)**, **Fewer (`15 mm`)**, **Fewest (`30 mm`)**. Clicking a preset after conversion reduces immediately.
+- **Tolerance (`2–40 mm`, default `8 mm`) & Presets**: **Finest (`2 mm`)**, **Fine (`4 mm`)**, **Standard (`8 mm`)**, **Fewer (`15 mm`)**, **Fewest (`30 mm`)**. Choose a preset or drag the slider, then click **Reduce**.
 - The value is roughly how far the wrists may deviate (in 95% of frames). Head and torso are always kept tighter to avoid head jitter, and planted feet stay planted.
-- Adjusting tolerance does not require re-retargeting—just click **Reduce again**. In same-model mode, already-sparse tracks keep their original keyframes and curves.
+- Adjusting tolerance does not require re-retargeting—just click **Reduce again**. For values you have just used, the button becomes **Switch to this version**, with nothing to work out again. In same-model mode, already-sparse tracks keep their original keyframes and curves.
 
 ### Limited Animation (Stepped Poses)
 
@@ -289,7 +289,7 @@ Under **Finishing → Limited animation**, create a **Held** version that holds 
 | **Snappy** | Builds on *Balanced* by omitting the fastest frames of each swing (**Omit** slider `2–8`, default `4`, ~5 feels crisper) for punchy starts and stops. |
 | **Pose to pose** | Holds the slowest key poses and leaves only a few in-betweens; bold and rhythmic. |
 
-- **Changing a setting does not rebuild at once**: the button says "hold again" until you click it. Going back to settings you have just used brings that version back immediately. **Omit** only exists for *Snappy*.
+- **Changing a setting does not rebuild at once**: the button says "hold again" until you click it. For settings you have just used, the button becomes **Switch to this version** and brings it back at once. **Omit** only exists for *Snappy*.
 - **Hold (`2–12` frames)** means something different in each style, so each has its own default and remembers your change separately:
 
   | Style | What *Hold* sets | When raised | Default |
@@ -311,7 +311,7 @@ Under **Finishing → Physics**, MoAwase simulates hair, skirts, and ribbons wit
 
 1. Finish converting the motion.
 2. Click **Record physics**. Simulation time scales with length and dynamic rigid body count (usually a minute or two for a whole song, using several CPU cores). Switching versions needs no new recording.
-3. Adjust **Tolerance (`0–20 mm`, default `5 mm`; `0` keeps every frame)** afterwards, or click **Finest (`1 mm`)**, **Fine (`2 mm`)**, **Standard (`5 mm`)**, **Fewer (`10 mm`)** or **Fewest (`20 mm`)**, to re-thin physics keys without re-simulating. The *Held* version ignores it: it has a key for every drawing.
+3. Adjust **Tolerance (`0–20 mm`, default `5 mm`; `0` keeps every frame)** afterwards, or click **Finest (`1 mm`)**, **Fine (`2 mm`)**, **Standard (`5 mm`)**, **Fewer (`10 mm`)** or **Fewest (`20 mm`)**, then click **Reduce physics again**; nothing needs to be recorded again. For settings you have just used, the button becomes **Switch to this version**. The *Held* version ignores it: it has a key for every drawing.
    - Physics is computed at 60 frames a second. That makes it smoother, not slower, and it stays accurate when MMD plays at 60 fps.
    - Across cuts and teleports, hair and skirts move along with the dancer instead of being flung about. The live preview does the same.
    - **Gravity** (default `9.8`) and **Direction** (default X `0`, Y `-1`, Z `0`, which is down): the same two settings as in MMD's gravity dialog, so you can copy the numbers over.
