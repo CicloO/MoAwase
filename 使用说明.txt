@@ -1,0 +1,60 @@
+﻿MoAwase  使用说明
+
+把给 A 模型做的 MMD 动作和镜头，改成适合 B 模型的。
+
+
+【详细指南】各选项用法及常见问题
+
+  简体中文  https://github.com/CicloO/MoAwase/blob/main/docs/guide.zh-CN.md
+  English  https://github.com/CicloO/MoAwase/blob/main/docs/guide.en.md
+  日本語    https://github.com/CicloO/MoAwase/blob/main/docs/guide.ja.md
+
+
+【快速开始】
+
+  1. 双击 MoAwase.exe 运行（免安装，需 64 位 Windows 10 / 11）。
+     若提示「已保护你的电脑」，点「更多信息」→「仍要运行」。
+     若提示缺少 WebView2，按引导安装后重开即可。
+
+  2. 将以下文件拖进窗口：
+       动作（.vmd / .vpd / .pmm）
+       原模型（.pmx）    制作这支动作时用的模型
+       目标模型（.pmx）  要跳这支动作的模型
+     镜头和音乐可选，需要时一并拖入。
+
+  3. 点「转换」，在右侧看对比；满意后点「保存 VMD」（姿势点「保存 VPD」）。
+
+  4. 在 MMD 里选中目标模型，回到第 0 帧，拖入保存的文件。
+
+
+【注意事项】
+
+  - 原模型选错会导致结果不准；找不到时，可用「按身高估一个原模型」。
+  - 仅支持 .pmx 模型，.pmd 请先用 PmxEditor 另存为 .pmx。
+  - 打开过的文件不会被覆盖，也不会上传。
+  - 全程本地运行，仅在点「检查更新」时联网。
+  - 录制的物理和导出的 .pmm 工程尚未在 MMD 中逐一实测，请先检查再用。
+
+
+【使用许可】
+
+  © 2027 CicloO，保留所有权利。
+
+  1. 本软件可免费使用，但不得出售，也不得用于其他收费软件或服务。
+  2. 转换后的动作仍然是原作者的作品，须遵守所用动作、镜头、模型和
+     音乐各自的使用规则；在此前提下，用本软件制作的作品可以商用。
+  3. 可以免费转载原版，须注明作者和原始发布地址。
+  4. 如果参考了本软件的做法，请注明「参考自 MoAwase（作者 CicloO）」。
+  5. 本软件按现状提供，在法律允许的范围内，作者不对使用后果负责。
+  6. 第三方组件和图片适用其各自的许可。
+
+
+【致谢】
+
+  开场画面改编自初音未来初版插画（CC BY-NC 3.0 署名-非商业性使用，
+  https://creativecommons.org/licenses/by-nc/3.0/）：
+  Hatsune Miku © Crypton Future Media, INC. 2007  www.piapro.net
+  插画：KEI
+
+  开源组件、字体和参考论文的许可全文见「第三方许可.txt」，其余致谢见：
+  https://github.com/CicloO/MoAwase
