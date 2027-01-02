@@ -2,7 +2,7 @@
 
 [中文指南](guide.zh-CN.md) · [日本語ガイド](guide.ja.md) · [Back to README](../README.en.md)
 
-MoAwase is an MMD motion and camera retargeting tool. It adapts a `.vmd` or `.pmm` dance motion and camera created for one model so that they fit your target model cleanly. This guide covers everything from file preparation to advanced features.
+MoAwase is a local MMD motion and camera retargeting tool that adapts `.vmd`/`.pmm` motions, poses (`.vpd`), and cameras made for a source model to fit your target model. This guide covers file preparation, standard workflow, and advanced features.
 
 ## Contents
 
@@ -22,31 +22,31 @@ MoAwase is an MMD motion and camera retargeting tool. It adapts a `.vmd` or `.pm
 
 ## 1. Preparing Your Files
 
-A standard retargeting run takes 3 files (camera and music are optional):
+A standard conversion requires 3 files (expression, camera, and music are optional):
 
 | File | Format | Purpose |
 | --- | --- | --- |
 | **Motion** | `.vmd`, `.vpd`, or `.pmm` | Character motion, poses, or an MMD project with dancers and camera |
-| **Source model** | `.pmx` | The model the motion was originally made for (sets floor, leg, and contact reference) |
-| **Target model** | `.pmx` | The model you want to dance this motion |
-| **Expression** (optional) | `.vmd` | Replaces the motion's own expression; see **Expression** under the settings |
+| **Source model** | `.pmx` | Original model the motion was authored for (sets floor, leg, and contact reference) |
+| **Target model** | `.pmx` | Model to retarget the motion onto |
+| **Expression** (optional) | `.vmd` | Replaces the motion's built-in expression (in the **Person** card; see [Expression](#expression)) |
 | **Camera** (optional) | `.vmd` or `.pmm` | Reframed to match the target model's proportions |
 | **Music** (optional) | `.wav`, `.mp3`, `.ogg`, `.opus`, `.flac`, `.m4a`, `.aac` | Preview audio sync only; never written into saved files |
 
 ### Model & Bone Requirements
 
-- **`.pmx` only**: Legacy `.pmd` models must first be saved as `.pmx` in PmxEditor.
-- **Standard Japanese bone names**: Models must include at least:
+- **`.pmx` only**: Save legacy `.pmd` models as `.pmx` in PmxEditor first.
+- **Standard Japanese bone names**: Models must contain at least:
   - Torso & head: `センター` (or `Center`), `下半身`, `上半身`, `頭`
   - Legs & feet: `左/右足`, `左/右ひざ`, `左/右足首`
   - Arms & hands: `左/右腕`, `左/右ひじ`, `左/右手首`
-- **Fingers**: Models missing finger bones can still be retargeted, but hand contact placement will be skipped (shown as a warning note).
+- **Finger bones**: Models missing standard finger bones still convert, but hand contact is skipped with the warning *"One model is missing finger bones, so hand contact is skipped."*
 
 ### Picking the Source Model (and What If You Don't Have It?)
 
-- **Check the model name stored in the VMD**: Once a motion is loaded, the **Motion** box shows the model name recorded inside the VMD. If it differs from your chosen source model, it turns orange as a reminder. If a matching model is already in your recent history, a one-click button appears in the **Source model** box.
-- **Skeleton-only models** (such as `VMDサイジング用ボーン` bundled with many distributions): Supported directly. MoAwase wraps the skeleton in an average-proportion mannequin to estimate soles, body surfaces, and head height (hand contacts may be off by a few centimeters). The preview draws only the skeleton.
-- **No source model at all**: Load the **Motion** and **Target model**, then click **Estimate source by height** in the Source model box (if another source model is loaded, remove it with × first) and set an approximate height (`80–220 cm`, default `158 cm`). The closer the height is to the original dancer, the better steps and hand placement match.
+- **Verify the recorded model name**: Loading a `.vmd` displays its stored **Made for** name under **Motion**. If it differs from the chosen source model, it turns orange; if a matching model exists in **Recent**, a one-click selection button appears under **Source model**.
+- **Skeleton-only models** (e.g. `VMDサイジング用ボーン`): Supported directly. MoAwase estimates soles, body surfaces, and head height from average proportions (hand contacts may deviate by a few centimeters), drawing only the skeleton in preview.
+- **No source model available**: Load **Motion** and **Target model**, click **Estimate source by height** in **Source model** (remove any loaded source model with `×` first), and set an approximate height (`80–220 cm`, default `158 cm`). Closer heights yield more accurate stride and hand placement.
 
 ---
 
@@ -54,115 +54,116 @@ A standard retargeting run takes 3 files (camera and music are optional):
 
 ### 1. Launch MoAwase
 
-- Unzip the release and double-click **`MoAwase.exe`** (64-bit Windows 10/11, no install; it goes online only when you click *Check for updates*).
-  - Because the app is unsigned, Windows SmartScreen may warn *Windows protected your PC* on first launch—click **More info** → **Run anyway**.
-  - If Microsoft WebView2 is missing (Windows 11 usually includes it), follow the prompt to install it, then start MoAwase again.
+- Extract the archive and double-click `MoAwase.exe` (64-bit Windows 10/11, portable; goes online only when you click **Check for updates**).
+  - Because the binary is unsigned, Windows SmartScreen may show *Windows protected your PC* on first launch—click **More info** → **Run anyway**.
+  - If Microsoft WebView2 is missing (normally preinstalled on Windows 11), install it via the prompt and relaunch.
 
-> Settings and recent files are stored in `%LOCALAPPDATA%\MoAwase`. Deleting that folder resets everything.
+> Settings and recent files are stored in `%LOCALAPPDATA%\MoAwase`. Delete this folder to reset everything.
 
 ### 2. Drop Your Files
 
-- Drag the motion, source `.pmx`, and target `.pmx` (plus optional camera/music) into the window together.
-- When dropping two `.pmx` files at once, MoAwase checks the model name stored in the VMD: a matching model automatically goes into **Source model** and the other into **Target model** (otherwise the first becomes Source and the second Target).
-- Double-check that Source and Target are not swapped in the **Person** card.
+- Drag the motion, source `.pmx`, target `.pmx`, and any optional expression, camera, or music files into the window together.
+- When two `.pmx` files are dropped together, MoAwase matches them against the model name stored in the motion: a match fills **Source model** and the other fills **Target model** (otherwise they are assigned in drop order).
+- Verify **Source model** and **Target model** in the **Person** card; if swapped, click **Change** or pick from **Recent**.
 
 ### 3. Convert & Inspect
 
-- Click the blue **Convert** button at the bottom left. A 3-minute dance typically takes 10–30 seconds.
-- Three synchronized viewports appear on the right: **Source**, **Retargeted**, and **Direct**. Press `Space` to play and verify foot contact and hand clearance.
+- Click **Convert** at the bottom left (a 3-minute dance typically takes 10–30 seconds).
+- Inspect the synchronized **Source** / **Retargeted** / **Direct** viewports on the right. Press `Space` to play and check foot contact and hand clearance.
 
 ### 4. Save & Load in MMD
 
-- For maximum fidelity (direct rendering), save the default **Full** version via **Save VMD**.
-- If you plan to hand-edit the motion in MMD, first run a reduction preset (e.g. **Standard**) under **Finishing → Keyframes**, then save while **Reduced** is selected.
-  - **The version buttons above Save switch between Full, Reduced, and Held. Whichever version is currently active is what gets saved.** Each one shows its keyframe count and file size.
-- In MMD, load and select your target model, move the timeline to **frame 0**, and drag the saved `.vmd` onto the model (ideally with no existing motion data).
+- **Direct rendering**: Keep the default **Full** version and click **Save VMD**.
+- **Hand-editing in MMD**: Under **Finishing → Keyframes**, select a preset (e.g. **Standard**), click **Reduce**, confirm **Reduced** is active, and click **Save VMD**.
+  - **Use the version buttons above Save to switch between Full, Reduced, and Held (each displays its keyframe count and file size). The active version is the one saved.**
+- In MMD, load and select the target model, move the timeline to **frame 0** (clear any existing motion first), and drop the saved `.vmd` onto the model.
 
 ### Converting Poses (`.vpd`)
 
-- Drop one or many `.vpd` files into **Motion** together, add both models, and click **Convert**. Pose files record the name of their original model, too.
-- Each pose takes one frame. Step through them with `‹` `›` or the arrow keys. Poses never affect each other.
-- **Save VPD** writes one file per pose, named `pose_target.vpd`. Choose a place once; the others go into the same folder, with a number added where a name is taken. Nothing is overwritten.
-- A pose that contains only fingers or one arm is saved with that part alone.
-- Keyframe reduction, limited animation, physics recording, and checks only make sense for motions and are greyed out.
+- Drop one or more `.vpd` files into **Motion**, assign both models, and click **Convert** (pose files store their original model name too).
+- Each pose occupies 1 frame; step through them with `‹` `›` or the arrow keys. Poses are independent.
+- Click **Save VPD** to export one `pose_target.vpd` per pose. Choose the output folder once; collisions are auto-numbered so nothing is overwritten.
+- Partial poses (e.g. fingers or one arm) export only those bones.
+- Keyframe reduction, limited animation, physics recording, and checks apply to motions only and remain disabled for poses.
 
-> **Recent files**: Keeps up to 30 entries per file type. Only file paths are remembered, and MoAwase always reads the latest version on disk. Customizations made in **Avoided materials…** are saved per model and restored automatically.
+> **Recent files**: Retains the 30 most recent entries per file type (models, motions, expressions, cameras, camera rigs, music). Only paths are stored and the latest file is read from disk each time. Customizations in **Avoided materials…** are saved per model automatically.
 
 ---
 
 ## 3. Options & When to Tune Them
 
-The left sidebar has five collapsible cards: **Person**, **Camera**, **Project**, **Settings**, and **Finishing** (keyframes, physics and limited animation, used after conversion and applied to all dancers at once). Collapsed cards list what is inside. Unavailable controls stay visible but disabled, stating what is needed. Modified sections display a **Reset** button; settings and open/closed states persist across sessions.
+The left sidebar holds five collapsible cards: **Person**, **Camera**, **Project**, **Settings**, and **Finishing** (keyframes, physics, and limited animation; available after conversion and applied across all characters). Collapsed cards show summaries; unavailable controls appear greyed out with missing requirements shown. Modified sections show a **Reset** button; settings and collapse states persist across sessions.
 
-> **Note**: Changing anything under **Hands** or **Feet & hips** requires clicking **Convert again**; setting an option back to what it was restores the result at once. Changes to **Bones**, **Framing & keys**, **Keyframes**, **Limited animation**, or **Physics** tolerance apply without re-running retargeting. If you add or replace the camera after converting, the button becomes **Match camera**: only the camera is processed and the motion stays as it is.
+> **Note**: Changing options under **Hands** or **Feet & hips** requires clicking **Convert again** (reverting restores the previous result immediately). Changes to **Expression**, **Bones**, **Framing & keys**, **Keyframes**, **Limited animation**, or **Physics** tolerance do not require re-converting. Adding or replacing a camera after conversion changes the button to **Match camera**, updating only the camera while keeping the motion.
 
 ### Expression
 
-The preview shows the expression that the motion contains. To use another one, add an expression file (`.vmd`) under **Expression** in the **People** card, or drop it on the window: files that hold only an expression go there by themselves. With several people, each has their own.
+The preview displays the motion's built-in expression. To replace it, load an expression `.vmd` into **Expression** inside the **Person** card, or drop it onto the window (expression-only files route here automatically). Multi-character scenes assign expressions per character.
 
 | Option | Default | What it does |
 | --- | --- | --- |
-| **Replace: Same name / All** | Same name | **Same name** replaces only the morphs that both files have; the motion keeps its others. **All** drops the motion's own expression and uses the file alone. |
-| **Keep lip sync** | Off | The mouth shapes `あ い う え お ん` stay as in the motion. If it has none, those of the file are used. |
-| **Keep gaze** | Off | The eye bones `両目`, `左目` and `右目` stay as in the motion. If they do not move there, those of the file are used. |
+| **Replace: Same name / All** | Same name | **Same name** replaces only morphs present in both files, keeping the motion's other morphs; **All** discards the motion's expression and uses the expression file exclusively. |
+| **Keep lip sync** | Off | Retains `あ い う え お ん` lip sync from the motion; falls back to the expression file if the motion has none. |
+| **Keep gaze** | Off | Retains `両目`, `左目`, and `右目` bone rotations from the motion; falls back to the expression file if they do not move there. |
 
-- After a conversion, adding or changing the file or an option takes effect at once, without converting again. Click × to return to the motion's own expression.
-- Morphs are matched by name. Those that the target model lacks are left out; the box says how many, and hovering over it lists them.
-- An expression file that is longer than the motion is cut where the motion ends.
-- To change only the expression for the same model, click **Same as source** under Target, add the expression file and convert. The keys of the body stay as they are.
+- Adding, removing, or modifying expression options after conversion applies immediately without re-converting; click `×` to restore the original expression.
+- Morphs match by name; morphs absent on the target model are skipped (the count is shown, with names on hover).
+- Expression files longer than the motion are truncated at the motion's end.
+- **Expression swap only (same model)**: Click **Same as source** under **Target model**, load the expression file, and convert; body keyframes remain unchanged.
 
 ### Hands
 
 | Option | Range / Default | What it does & when to adjust |
 | --- | --- | --- |
-| **Keep contact** | Toggle / On | Preserves hand-to-body, hand-to-face, and hand-to-hand gestures (praying, hearts, finger-to-finger) at matching spots on the target. Same-hand thumb-to-finger pinches always stay aligned regardless. Turn off if a gesture looks strained; does not affect clipping avoidance. |
-| **Avoid clipping** | Toggle / On | Pushes hands, forearms, and elbows out when they sink into the body or clothes. Independent of *Keep contact*. |
-| **Avoided materials…** | Dialog | Inspect and edit which materials/regions hands avoid or touch (see below). |
-| **Chibi head** | Toggle / Automatic | When a model with a very large head bows or tilts it, the head turns a little less and stays out of the shoulders and chest. On by itself for chibi models; change it if the guess is wrong. Requires *Avoid clipping*. |
-| **Allowed depth** | `0–10 cm` (step `0.5`) / `0 cm` | Requires *Avoid clipping*. Hands and forearms are not pushed out until they penetrate deeper than this value. Raise to `2–5 cm` if arms get pushed out too far from the original motion. |
-| **Arm spread** | `-10°` to `+30°` / `0°` | Rotates hanging arms outward around the chest's front-back axis (negative pulls inward) to clear puffy skirts or wide sleeves. Raised arms are unaffected. Applied before contact and clipping avoidance. |
-| **Finger spacing** | By bones (default) / By gaps | *By bones* matches source finger bone spacing (recommended). *By gaps* matches visible gaps, spreading fingers wider—useful when thicker target fingers intersect, though thin-fingered sources may over-spread. Thumbs always use bones. |
+| **Keep contact** | Toggle / On | Preserves hand-to-body, face-touch, hip-rest, clasped-hand, heart, and fingertip contacts on corresponding target spots (same-hand thumb-to-finger pinches always align regardless). Turn off if a gesture looks strained; does not affect clipping avoidance. |
+| **Avoid clipping** | Toggle / On | Pushes hands, forearms, and elbows out when sinking into the body or clothes. Independent of **Keep contact**. |
+| **Chibi head** | Toggle / Automatic | Reduces head tilt/nod on large-headed models to prevent clipping into shoulders and chest. Auto-enabled for chibi models; override manually if misdetected. Requires **Avoid clipping**. |
+| **Avoided materials…** | Dialog | Inspect and customize materials and arm clearances for clipping avoidance and contact (see below). |
+| **Allowed depth** | `0–10 cm` (step `0.5`) / `0 cm` | Depth hands and forearms may penetrate before being pushed out (requires **Avoid clipping**). Raise to `2–5 cm` if arms are pushed too far from the original pose. |
+| **Arm spread** | `-10°` to `+30°` / `0°` | Rotates hanging arms outward around the chest's front-back axis (negative pulls inward) before contact and clipping avoidance; raised arms are unaffected. Use to create clearance for puffy skirts, puff sleeves, or bulky coats. |
+| **Finger spacing** | By bones (default) / By gaps | **By bones** matches source bone spacing (recommended for most models); **By gaps** matches visible gaps to reduce intersection on thicker target fingers (may over-spread if source fingers are very thin). Thumbs always use bones. |
 
 #### Using the "Materials to avoid" Dialog
 
-Switch between **Target model** and **Source model** (Front / Side / Back views) at the top of the viewport. Surface colors mean:
+Click **Avoided materials…** to open the 3D inspector. Switch between **Target model**, **Target · physics**, and **Source model**, plus **Front**, **Side**, and **Back** views at the top. Colors indicate:
 
-- **Orange** (automatic): Parts that actively give way—hands, elbow spheres, forearms, and the stretch of the upper arm next to the elbow, all shown at the thickness used for the calculation.
-- **Green (Avoid & contact)**: Body and close-fitting clothes. Hands avoid these and may touch them when *Keep contact* is on.
-- **Blue (Avoid only)**: Skirts, ribbons, and moving cloth. Hands and forearms avoid clipping into them, but *Keep contact* will not pull hands onto them.
-- **Purple (Treat as body — arm pieces only)**: Manual only (never auto-selected). The opposite hand can rest on a purple sleeve, and the arm radius then includes the sleeve, so that it stays out of the torso as far as possible (relaxed when both hands clasp). Use it when a detached sleeve clips into the body. Thick sleeves push elbows out farther, so enable selectively.
-- **Gray (Ignored)**: Loose or wide parts ignored by default—puffy skirts, capes, backpacks, physics hair, wide sleeves, hidden materials.
+- **Orange** (non-selectable): Actively avoided parts—hands, elbow spheres, forearms, and the elbow-side upper arm—drawn at their solved thickness.
+- **Green (Avoid & contact)**: Body and close-fitting clothes. Hands avoid these and may touch them when **Keep contact** is on; self-clipping of these surfaces is not solved.
+- **Blue (Avoid only)**: Skirts, ribbons, and moving cloth. Hands and forearms are pushed out, but **Keep contact** will not snap hands onto them.
+- **Purple (Treat as body — arm pieces only)**: Manual only. The opposite hand can rest on a purple sleeve, and arm thickness includes the sleeve so it avoids the torso (relaxed when hands clasp). Use when detached sleeves clip into the torso; thick sleeves flare elbows farther, so apply selectively.
+- **Gray (Ignore)**: Loose or swinging parts excluded by default—puffy skirts, capes, backpacks, physics hair, wide sleeves, and hidden materials.
 
-Faces drawn twice in the same place (often named like “hair+”) belong to the material below and are listed as “with hair+”. Places where the texture is transparent are not shown, and clicks go through them.
+Coincident duplicate faces (e.g. "hair+") merge into the underlying material and appear as "with hair+". Transparent texture areas are hidden and click-through.
 
-**Tips**:
-- **Click faces on the 3D model or use the right-hand list** to cycle levels. A single material spanning torso and sleeves is automatically split into independent pieces so you can adjust just the sleeves.
-- **Hide outer layers** using the **Show** toggle in the list to reach inner garments.
-- **Cloth swing (`0–40 cm`, default `16 cm`)**: Physics cloth whose maximum joint sway falls within this distance counts as close-fitting. Manually added skirts within this limit block hands completely; skirts swinging farther push hands out at most ~5 cm from the body.
-- **Elbow sphere (`0–15 cm`, sized automatically from the model's elbow)**: Keeps the orange elbow sphere out of the torso without moving the hand. Increase for bulky sleeves, decrease if elbows flare out, or set to `0 cm` to disable.
-- **Upper arm length (`0–100%`, default `50%`)**: How much of the upper arm, measured from the elbow, stays out of the torso. Upper arms clip easily into models with a broad or large chest; try about `70%` for them. Closer to the shoulder there is hardly any room to give way. `0%` leaves the upper arm alone.
-- **Upper arm radius and Forearm radius (`0–15 cm`, starting at the size of the arm itself, without coats or sleeves; the upper arm is usually a little thicker than the forearm)**: How thick the arm counts as. Increase if the arm still lies too close or a sleeve clips; decrease if it is pushed out too far. The upper arm stays out of torso and head, the forearm out of skirts as well. With a free hand the arm moves outward, the forearm keeps its direction and the hand goes along (up to about 30 degrees); when the hand lies on the body or face, only the elbow turns and the hand stays. To keep hands where they are, set **Upper arm length** to `0%`.
-- Bent arms give way by turning the elbow while the hand stays in place. Straight arms have no elbow to turn and stay as they are by default. What already touches the body in the source motion may do so here too.
+**Tuning tips**:
+- **Change levels**: Click faces on the 3D model or entries in the right-hand list. Materials spanning torso and sleeves split automatically into close-to-body, arm, loose/wide, and loose/wide sleeve pieces for independent editing.
+- **Inspect inner layers**: Click **Show** beside a material in the list to temporarily hide outer clothing.
+- **Cloth swing** (`0–40 cm`, default `16 cm`): Maximum joint sway for physics cloth to still count as close-fitting. Raising it classifies more physics cloth as close-fitting; manually blue-marked wide skirts within this limit block hands completely, while cloth swinging farther pushes hands out at most ~`5 cm` from the body.
+- **Elbow sphere** (`0–15 cm`, auto-sized to model elbow): Keeps the orange elbow sphere clear of the torso without moving the hand. Raise for bulky sleeves rubbing the body, lower if elbows flare too wide, or set to `0 cm` to disable.
+- **Upper arm length** (`0–100%`, default `50%`): Portion of the upper arm from elbow toward shoulder kept clear of the torso (`0%` disables upper-arm avoidance). Try ~`70%` for broad- or large-chested models; closer to the shoulder leaves little room to move.
+- **Upper arm radius / Forearm radius** (`0–15 cm`, defaults to bare-arm thickness excluding coats/sleeves; upper arm slightly thicker than forearm): Clearance thickness; raise if arms or sleeves still rub, lower if pushed too wide. The upper arm avoids torso and head; the forearm also avoids skirts. With a free hand, the arm shifts outward while keeping forearm orientation and moving the hand along (up to ~`30°`); when the hand contacts body or face, only the elbow swivels and the hand stays fixed. Set **Upper arm length** to `0%` to keep hands stationary.
+- Nearly straight arms cannot clear by swiveling the elbow, so the whole arm opens outward and the hand moves with it, except when both hands are close together. Areas already touching the body in the source motion are permitted to stay in contact.
+- **Target · physics**: Used exclusively by [Avoid moving cloth](#avoid-moving-cloth).
 - Click **Reset auto-detect** to revert all edits on the current model.
 
 ### Feet & Hips
 
 | Option | Range / Default | What it does & when to adjust |
 | --- | --- | --- |
-| **Tiptoe height** | `40%–130%` (step `5%`) / `100%` | Scales tiptoe lift. Lower (`60%–85%`) if high heels lift too aggressively or knees bend too much; raise if flat shoes do not lift enough. Rigid shoes without bending toes pivot on their tips. |
-| **Limit ankle twist** | On / off, on by default | Some motions twist or roll the ankle very far, above all in sitting and cross-legged poses. Boots on the source model hide it; bare ankles on the target do not. When on, whatever goes beyond what a person can do is eased and normal movement stays as it is. Feet standing on the floor are eased less, so that soles do not turn on the ground. Turn it off to follow the motion exactly. |
-| **Hip height** | `-10` to `+10 cm` (step `0.5`) / `0 cm` | Raises or lowers the hips while keeping feet planted. Lower bends knees more; higher stops once legs straighten. |
-| **Stride** | `70%–120%` (step `1%`) / `100%` | Already scaled by leg length (`100%` fits target proportions). Adjust only to shrink or expand floor travel. |
+| **Limit ankle twist** | Toggle / On | Eases extreme ankle twist or roll beyond human range (common in sitting or cross-legged motions where boots hide it on the source but bare ankles expose it on the target); normal motion is unchanged, and planted feet ease less so soles do not spin on the floor. Turn off to follow the source strictly. |
+| **Tiptoe height** | `40%–130%` (step `5%`) / `100%` | Scales tiptoe lift; rigid shoes without bending toes pivot on their tips automatically. Lower to `60%–85%` if high heels lift too far or bend knees excessively; raise if flat shoes lift too little. |
+| **Hip height** | `-10` to `+10 cm` (step `0.5`) / `0 cm` | Raises or lowers hips while keeping feet planted. Lower bends knees deeper; higher caps once legs straighten. |
+| **Stride** | `70%–120%` (step `1%`) / `100%` | Scales floor travel. Travel is already scaled by leg length (`100%` fits target proportions); adjust only to fit a small stage or expand movement. |
 
 ### Bones (Adjustable After Conversion Without Re-Retargeting)
 
-Changes which bones carry the pose without altering how the dance looks:
+Changes bone representation while keeping visual motion identical:
 
-- **Standard bones only** (available only when Source and Target are the same model; retargeting between different models already outputs standard bones): Bakes helper bones, control bones, grants (付与親), outer parents (外部親), and bone morphs into standard/semi-standard bones (`全ての親`, `センター`, `グルーブ`, `腰`, `上半身/2/3`, `首`, `頭`, `下半身`, `肩/肩P`, `腕/腕捩/ひじ/手捩/手首`, fingers, `両目/左目/右目`, `足IK親/足ＩＫ/つま先ＩＫ/足D/ひざD/足首D/足先EX`), dropping helper tracks and bone morphs.
+- **Standard bones only** (same-model mode only; cross-model retargeting already outputs standard bones): Bakes helper bones, control bones, grants (付与親), outer parents (外部親), and bone morphs into standard/semi-standard bones (`全ての親`, `センター`, `グルーブ`, `腰`, `上半身/2/3`, `首`, `頭`, `下半身`, `肩/肩P`, `腕/腕捩/ひじ/手捩/手首`, fingers, `両目/左目/右目`, `足IK親/足ＩＫ/つま先ＩＫ/足D/ひざD/足首D/足先EX`), dropping helper tracks and those bone morphs to produce a portable VMD.
 - **Legs (As is / IK / FK)**: Converts between `足ＩＫ`/`つま先ＩＫ` and direct joint rotations (FK, disabling leg IK).
-- **Arms (As is / IK / FK)**: Shown when the target model has arm IK bones; converts between arm IK and FK.
+- **Arms (As is / IK / FK)**: Available when the target has arm IK bones; converts between arm IK and FK.
 
-> **Processing a motion without switching models**: Load your motion and source model, then click **Same as source** in Target model to run keyframe reduction, standard-bone baking, IK/FK conversion, or camera matching alone.
+> **Process a motion without switching models**: Load motion and source model, then click **Same as source** under **Target model** to run keyframe reduction, standard-bone baking, IK/FK conversion, or camera matching alone.
 
 ---
 
@@ -170,74 +171,77 @@ Changes which bones carry the pose without altering how the dance looks:
 
 ### Viewport & Playback Controls
 
-Left to right: **Source (gray)**, **Retargeted (green)**, and **Direct (orange)** share one synchronized camera. In normal views the character stays centered while the floor grid moves underneath.
+Left to right by default: **Source (gray)**, **Retargeted (green)**, and **Direct (orange)** share one synchronized camera. In standard views the character stays centered while the floor grid moves underneath.
 
 - **Left drag**: Orbit ｜ **Scroll**: Zoom ｜ **Right drag**: Pan
 - **`Space`**: Play / Pause ｜ **`←` / `→`**: Step 1 frame ｜ **`Shift + ←` / `→`**: Step 10 frames
-- Scrub the timeline (hover to inspect time and frame), type a frame number directly, or slow playback to `0.5×` / `0.25×` (music slows down together).
+- Playback interpolates between frames at monitor refresh rate (except across cuts); exported files are unaffected.
+- Drag the timeline (hover to inspect time/frame), type a frame number to seek, or select `1×`, `0.5×`, or `0.25×` playback speed (audio scales in sync).
 
 ### Music Sync
 
-Choose or drop an audio file into the **Music** bar to check beat alignment during preview. Loading a `.pmm` also loads its audio if the file is still there or next to the project; music you chose yourself is kept. If audio and motion are out of sync, set **Delay** (in seconds): positive if the music plays too early, negative if too late.
+Select or drop audio into the **Music** bar to preview beat sync; audio is never exported and changing it requires no re-conversion. Loading a `.pmm` loads its project audio automatically (if found at its saved path or beside the `.pmm`) without replacing user-selected audio. Set **Delay** (seconds) to fix offset: positive if music starts early, negative if late.
 
 ### Top Toolbar
 
-- **Viewport toggles**: Click *Source*, *Retargeted*, or *Direct* to hide/show individual panes; click **Result only** to focus on the converted model alone.
+- **Figure toggles**: Click **Source**, **Retargeted**, or **Direct** to toggle panes individually; click **Result only** for single-pane view and click again to restore all three.
 - **Guides**: Toggles height ruler, wrist heights, hand trails, and floor-contact rings.
-  - **Contact rings**: **Solid** (with forefoot/heel pads) = planted within `4 mm`; **Dashed** = airborne (fades up to `150 mm`); **Orange** = sunk more than `6 mm` below floor. Zooming in or switching to **Feet** view displays exact millimeter offsets.
-- **View presets**: `Front`, `Side`, `Feet`, and `Camera` (when a camera is loaded).
+  - **Contact rings**: **Solid** (with forefoot/heel pads) = planted (`≤ 4 mm` off floor); **Dashed** = airborne (fades up to `150 mm`, hidden beyond); **Orange** = sunk `> 6 mm`. Zoom in or switch to **Feet** view for millimeter readouts.
+- **Views**: `Front`, `Side`, `Feet`, `Camera` (enabled when a camera is loaded).
 
 ### Look and physics
 
-Shading, outlines and Follow apply to every figure on screen; Physics, Recorded and Reset appear in **Result only**. Once physics is recorded they also appear beside the source model, where only the recording plays and nothing is simulated live:
+Shading, outlines, and **Follow** apply to every visible figure. **Physics**, **Recorded**, and **Reset** appear in **Result only**; once physics is recorded, physics controls also appear side-by-side with the source model, playing only the recording (no live simulation).
 
-- **Follow**: Locks the camera on the dancer by default; turn off to hold the view still and inspect floor travel.
-- **Physics**: Simulates hair and skirts with Bullet. It is demanding, so it is off by default; you can switch it on during playback. Once physics is recorded it turns on by itself and plays the recording. When off, neither is shown.
-- **Recorded**: Available after recording. When on, the recording plays; turn it off to simulate live and compare.
-- **Reset**: Resets all rigid bodies back to their bones (like MMD's physics reset)—handy if cloth flips or snags after scrubbing. Greyed out while physics is off or a recording plays.
-- **Shading**: `Clay`, `Monochrome` (texture luminance), or `Full color`. No shadows, toon, or sphere maps; supports png, jpg, bmp, tga, gif, webp (unreadable formats like dds fall back to material color).
-- **Outline** (with Monochrome or Full color): `0–2 px` (default `0.5`), drawn only on materials with the PMX edge flag.
+- **Follow**: Tracks the dancer by default; turn off to lock the camera and inspect floor travel (unused in Camera view).
+- **Physics**: Simulates hair and skirts live with Bullet (CPU-intensive, off by default; toggleable during playback). Auto-enables to play the recording after recording physics; turning it off hides both live and recorded physics.
+- **Recorded**: Available after recording. On plays recorded physics; off switches to live simulation for comparison (**Result only**).
+- **Reset**: Resets all rigid bodies to their bones (like MMD's physics reset) when cloth snags or flips after seeking; disabled when physics is off or playing a recording.
+- **Shading**: `Clay`, `Monochrome` (texture luminance), or `Full color`. Shadows, toon, and sphere maps are omitted; supports png, jpg, bmp, tga, gif, and webp (unsupported formats like dds fall back to material color).
+- **Outline** (disabled in `Clay`): `0–2 px` (default `0.5`), applied only to materials with the PMX edge flag; far left disables outlines.
 
 ### Checks Panel
 
-Click **Checks** at the right end of the playback bar to expand:
+Click **Checks** at the right end of the playback bar to expand (collapsed by default):
 
-- **Left / Right foot curves**: Plots sole-to-floor distance (`±60 mm`) during planted frames for Direct (orange) vs. Retargeted (green). Click or drag anywhere on the graph to seek.
-- **Metrics table**: Compares *Direct* vs. *Retargeted* on **Max float** (`mm`), **Max floor sink** (`mm`), **Sliding steps** (slides `>25 mm` / total planted holds), **Hands in body** (frames `>10 mm` deep), and **Framing error** (`%`, when a camera is loaded).
+- **Left / Right foot curves**: Plots sole height (`±60 mm`) during planted intervals for Direct (orange) vs. Retargeted (green). Click or drag to seek.
+- **Metrics table**: Compares **Direct** vs. **Retargeted** across five metrics—**Max float** (`mm`), **Max floor sink** (`mm`), **Sliding steps** (slides `> 25 mm` / total holds), **Hands in body** (frames `> 10 mm` deep), and **Framing error** (`%`, when a camera is loaded).
 
 ---
 
 ## 5. Camera Matching & Camera Rigs
 
-Drop a camera `.vmd` or a `.pmm` containing a camera into the window.
+Drop a camera `.vmd` or camera-bearing `.pmm` into the window for automatic detection.
 
 ### How Matching Works
 
-- By default, **only target position and distance are modified**; rotation, FOV, interpolation curves, and keyframe timing stay byte-for-byte intact.
-- Every-frame and every-other-frame cameras gain no extra shake, and cuts stay crisp.
-- When the target model is taller than the source, wide shots will not pull back indefinitely, so the camera stays inside the stage.
-- Head height is normally not thrown off by ahoge or hat brims (if an entire large hat is weighted to `頭`, adjust *Figure size*).
+- By default, **only camera target position and distance change**; rotation, FOV, interpolation curves, keyframe timing, and remaining bytes remain intact.
+- Dense (every-frame or every-2nd-frame) cameras add no extra shake, and cuts remain crisp.
+- Wide shots do not pull back indefinitely for taller targets, keeping the camera inside the stage.
+- Head height is normally unaffected by ahoge and hat brims; if an entire large hat is weighted to `頭` and shrinks the figure in frame, adjust **Figure size**.
 
 ### Framing & Camera Keyframes
 
-Switch to **Camera** view (`Stacked` 16:9, `Side by side` 16:9, or `Portrait` 9:16 preview layouts; framing is solved for 16:9):
+Switch to **Camera** view (`Stacked` 16:9, `Side by side` 16:9, or `Portrait` 9:16 preview layouts; framing is always solved for 16:9):
 
-- **Figure size (`50%–150%`, default `100%`)**: Lower pulls the camera back (e.g. to fit tall hats). Updates live while dragging, then re-solves cleanly on release without re-running motion retargeting.
-- **Camera height (`-20%` to `+20%`, default `0%`)**: Positive values shift framing upward for more headroom (% of frame height).
-- **Keyframes (`As is` / `Reduced` / `Fewest`)**: Thins dense cameras or baked camera rigs with almost no visible change, keeping cuts crisp and adding no shake. Already-sparse cameras remain unchanged.
+- **Figure size** (`50%–150%`, default `100%`): Lower pulls back to fit tall hats or long props. Previews live while dragging and re-solves cleanly on release without touching character motion.
+- **Camera height** (`-20%` to `+20%`, default `0%`): Positive shifts framing upward for more headroom (% of frame height).
+- **Keyframes** (`As is` / `Reduced` / `Fewest`): Reduces dense cameras or baked camera rigs with negligible visual change, crisp cuts, and no extra shake; already-sparse cameras stay unchanged.
 
 ### Camera Made for Another Model or Motion
 
-Expand **"Camera made for another model or motion?"** (single-character mode):
-- Drop the camera's original model into **Camera model** and/or its motion into **Camera motion** (leave empty if unchanged).
-- **Matching a camera to an already-polished motion**: Load the polished motion in *Motion*, set the same model for *Source* and *Target* (**Same as source**), put the camera's original model/motion below, click **Reduce keyframes & match camera**, and save only the camera via **Save camera**.
+Expand **Camera made for another model or motion?** under the **Camera** card (single-character mode only):
+
+- Load the camera's reference **Camera model** and/or **Camera motion** (supply only what differs).
+- **Match a camera to an already-polished motion**: Load the motion in **Motion**, click **Same as source** in **Target model**, supply the camera's original model or motion below, click **Reduce keyframes & match camera**, then save only the camera with **Save camera**.
 
 ### Camera Rigs (Bone-Following Cameras)
 
 When a `.pmm` camera follows a camera rig (e.g. `カメラ用IKボーン`, `水平遅延追従IKカメラボーン`):
-- MoAwase detects the rig and its parent links automatically. A camera-rig-only `.pmm` with no dancers loads into the **Camera** card without clearing your loaded characters.
-- If prompted that a rig `.pmx` is missing, drag that `.pmx` into the window.
-- Clicking **Save camera** exports a matched standard camera `.vmd`. To keep the camera rig editable, use **Save project…** below.
+
+- MoAwase detects the rig and parent links automatically. A rig-only `.pmm` without dancers fills only the **Camera** card without clearing loaded characters.
+- If prompted with `Needs xxx.pmx`, drop that rig `.pmx` into the window.
+- Click **Save camera** to export a matched standard camera `.vmd`; to preserve the camera rig for further editing, use **Save project…** under [Project Card Tools](#project-card-tools).
 
 ---
 
@@ -245,26 +249,26 @@ When a `.pmm` camera follows a camera rig (e.g. `カメラ用IKボーン`, `水�
 
 ### Multi-Character Retargeting
 
-- **From a `.pmm` project**: Drop the `.pmm` into **Motion**. Dancing characters automatically get separate tabs (stages and light controllers are ignored), importing their motions, outer parents (外部親), IK toggles, and camera together.
-  - MoAwase looks for source models automatically in the project's paths, its folder, and your recent files. Any missing models can be dragged in and matched by filename.
-- **Manual setup**: Click **`+`** in the **Person** card header to add character tabs (`×` removes the active tab).
-- **Solving & Saving**:
-  - Assign a target model to every tab (use **Same as source** for anyone keeping their original model), then click **Convert**.
-  - Floor travel is scaled the same for everyone so partners stay at matching distances; foot lifts and hip heights follow each character's build; hand contact and clipping avoidance take the partner's body into account.
-  - Settings apply globally except **Avoided materials…**, which is per character.
-  - **Save VMD** saves one numbered `.vmd` per character. Outer parents are baked into standard FK arms, so no outer-parent setup is needed in MMD.
+- **Load from `.pmm`**: Drop a multi-character `.pmm` into **Motion**. Dancing characters get separate tabs automatically (stages and light controllers are ignored), importing motions, outer parents (外部親), IK toggles, and camera.
+  - Source models are located automatically via project paths, the project folder, and **Recent**; drag any missing `.pmx` onto the window to auto-assign by filename.
+- **Add manually**: Click **`+`** in the **Person** card header to add tabs (`×` removes the active tab), then load motion, source, and target per character.
+- **Convert & save**:
+  - Assign a target model to every tab (or click **Same as source** to keep a model) and click **Convert**.
+  - Floor travel scales uniformly to keep partner spacing intact; foot lift and hip height follow each character's build; hand contact and clipping avoidance account for the partner's body.
+  - All settings apply globally except **Avoided materials…**, which is saved per character.
+  - **Save VMD** exports one numbered `.vmd` per character. Outer parents bake into standard FK arms, requiring no outer-parent setup in MMD.
 
 ### Project Card Tools
 
-Found in the left **Project** card (and **Save project…** after conversion). **Original `.pmm` files are never overwritten**:
+The **Project** card (and **Save project…** after conversion) provides three `.pmm` workflows and **never overwrites original project files**:
 
-1. **Converted project** (requires a `.pmm` motion or rigged camera + fresh conversion): Swaps dancers with target models and converted motions while preserving everything else. Choose *Whole project* or *Camera rig & dancers only*, and *Keep camera rig* or *Standard camera*.
-2. **Merge camera rig** (requires a `.pmm` with a camera rig in *Camera*): Imports the camera rig and camera into another existing `.pmm` without altering its contents. After single-character conversion, you can import either the *Matched* camera or *Unchanged*.
-3. **Fill camera follow**: Loading a camera `.vmd` in MMD wipes bone-follow bindings. Bind one keyframe in MMD, save the `.pmm`, and open it here to restore either *Unbound only* or *All like the first bound*.
+1. **Converted project** (requires a `.pmm` motion or camera + completed conversion): Replaces dancers with target models and converted motions while keeping stages, lighting, and accessories intact. Choose **Whole project** or **Camera rig & dancers only**, and **Keep camera rig** or **Standard camera**.
+2. **Merge camera rig** (requires a rigged `.pmm` in **Camera**): Imports the camera rig and camera into another `.pmm` without altering its contents. After single-character conversion, choose **Matched** or **Unchanged**.
+3. **Fill camera follow**: Loading a camera `.vmd` in MMD clears bone-follow links. Bind the first following keyframe in MMD, save the `.pmm`, and open it here to fill **Unbound only** or **All like the first bound**.
 
-**Binding table & `.emm` effects**: Any remapped bone attachments appear in the table; auto-guessed rows are highlighted in orange for review. MoAwase automatically updates and saves a matching `.emm` (MME effect file), backing up any pre-existing unrelated `.emm` as `.bak`.
+**Binding table & `.emm`**: Remapped attachments list as **Attached / Original parent / New parent**; inspect and edit any orange **Auto-guessed; please verify** rows. A matching `.emm` (MME effect assignment) is updated and saved automatically (any unrelated existing `.emm` is backed up as `.bak` first).
 
-> Note: Exported `.pmm` files have been checked by reading them back into MoAwase, not yet opened one-by-one in MMD. Always inspect exported projects in MMD before final rendering.
+> Note: Exported `.pmm` files have been verified by re-loading in MoAwase, not yet opened one-by-one in MMD. Inspect framing and outer-parent links in MMD before final use.
 
 ---
 
@@ -272,149 +276,149 @@ Found in the left **Project** card (and **Save project…** after conversion). *
 
 ### Keyframe Reduction
 
-Retargeting produces a **Full** version (keys on almost every frame, the most precise). To get an editable key count without losing the full version, open **Finishing → Keyframes**:
+Retargeting outputs a **Full** version (keys on almost every frame; highest fidelity, larger file, harder to hand-edit). After conversion, open **Finishing → Keyframes** to generate a **Reduced** version without altering **Full**:
 
-- **Tolerance (`2–40 mm`, default `8 mm`) & Presets**: **Finest (`2 mm`)**, **Fine (`4 mm`)**, **Standard (`8 mm`)**, **Fewer (`15 mm`)**, **Fewest (`30 mm`)**. Choose a preset or drag the slider, then click **Reduce**.
-- The value is roughly how far the wrists may deviate (in 95% of frames). Head and torso are always kept tighter to avoid head jitter, and planted feet stay planted.
-- Adjusting tolerance does not require re-retargeting—just click **Reduce again**. For values you have just used, the button becomes **Switch to this version**, with nothing to work out again. In same-model mode, already-sparse tracks keep their original keyframes and curves.
+- **Tolerance (`2–40 mm`, default `8 mm`) & presets**: Select **Finest (`2 mm`)**, **Fine (`4 mm`)**, **Standard (`8 mm`)**, **Fewer (`15 mm`)**, or **Fewest (`30 mm`)**, or drag the slider, then click **Reduce**.
+  - The value approximates wrist deviation (within 95% of frames); the head, torso, and resting hands stay tighter to prevent jitter, and planted feet remain grounded.
+- **No re-conversion needed**: Adjust tolerance and click **Reduce again**; recently computed values turn the button into **Switch to this version** for instant switching. In same-model mode, already-sparse tracks retain their original keyframes and curves.
 
 ### Limited Animation (Stepped Poses)
 
-Under **Finishing → Limited animation**, create a **Held** version that holds poses for several frames like 2D hand-drawn animation. All bones and all characters share one stepping schedule so planted feet and touching hands stay synced; facial morphs and camera stay smooth.
+Under **Finishing → Limited animation**, generate a **Held** version that holds poses for several frames like 2D animation. All bones and characters share one stepping timeline so feet and touching hands stay aligned; morphs and camera stay smooth:
 
 | Style | Behavior & best use |
 | --- | --- |
-| **Balanced** (default) | Denser drawings during fast movement, longer holds when slow. Closest to original timing; good general choice. |
-| **Even** | Holds every drawing for the exact same number of frames for a steady stop-motion feel. |
-| **Snappy** | Builds on *Balanced* by omitting the fastest frames of each swing (**Omit** slider `2–8`, default `4`, ~5 feels crisper) for punchy starts and stops. |
-| **Pose to pose** | Holds the slowest key poses and leaves only a few in-betweens; bold and rhythmic. |
+| **Balanced** (default) | Denser drawings during fast movement, longer holds when slow. Closest to original timing; general default. |
+| **Even** | Fixed hold length per drawing for a steady stop-motion feel. |
+| **Snappy** | Extends **Balanced** by dropping the fastest frames of each swing (**Omit** `2–8` frames, default `4`; ~`5` feels sharpest) for punchy hits and flicks. |
+| **Pose to pose** | Holds the slowest key poses and keeps only minimal in-betweens; bold and rhythmic. |
 
-- **Changing a setting does not rebuild at once**: the button says "hold again" until you click it. For settings you have just used, the button becomes **Switch to this version** and brings it back at once. **Omit** only exists for *Snappy*.
-- **Hold (`2–12` frames)** means something different in each style, so each has its own default and remembers your change separately:
+- **Changes do not rebuild automatically**: Click **Hold again** to apply; recently computed settings turn the button into **Switch to this version** for instant recall. **Omit** appears only for **Snappy**.
+- **Hold** (`2–12` frames) varies in meaning and default by style, with edits remembered separately:
 
-  | Style | What *Hold* sets | When raised | Default |
+  | Style | What **Hold** controls | Effect when raised | Default |
   | --- | --- | --- | --- |
-  | Balanced | The **average** frames per drawing. It decides how many drawings there are; fast parts are held shorter, slow parts longer | Fewer drawings, longer holds in slow parts | `3` |
-  | Even | **Exactly** this many frames for every drawing | More obvious steps | `3` |
-  | Snappy | An average, as in *Balanced*; the frames left out of swings are set by *Omit* | Fewer drawings, choppier overall | `2` |
-  | Pose to pose | Only the **in-betweens** from one pose to the next. How long a pose is held depends on the motion and is usually much longer | Fewer in-betweens, closer to jumping from pose to pose | `2` |
+  | Balanced | **Average** frames per drawing (sets total drawings; shorter in fast parts, longer in slow parts) | Fewer drawings, longer slow holds | `3` |
+  | Even | **Exact** frames held per drawing | Stronger stepped feel | `3` |
+  | Snappy | Average, like **Balanced** (**Omit** controls dropped swing frames separately) | Fewer drawings, choppier overall | `2` |
+  | Pose to pose | **In-betweens** between poses only (key pose holds depend on the motion and are usually much longer) | Fewer in-betweens, closer to pose-to-pose jumps | `2` |
 
-  In the first three styles at 30 fps, `2` is about 15 drawings/s and `3` is 10 drawings/s (close to traditional animation on threes). In *Pose to pose* the number of drawings depends on the motion, so no rate is shown.
-- **Reset** restores *Hold* and *Omit* of the current style and does not change the style.
-- **With physics**: Stepped poses can make live MMD physics jitter on sudden stops—use **Record physics** and, while the *Held* version is selected, **Save physics**: hair and skirts are then held together with the poses. The order does not matter, and nothing has to be recorded twice.
+  For the first three styles at 30 fps, `2` frames ≈ 15 drawings/s and `3` frames = 10 drawings/s (close to traditional animation on threes). **Pose to pose** depends on the motion and omits the rate readout.
+- **Reset**: Restores **Hold** and **Omit** for the current style only without switching styles.
+- **Stepped physics**: Live MMD physics can jitter on sudden stepped stops. Record once under [Physics](#8-recording-physics--loading-in-mmd) and save physics while **Held** is selected so hair and skirts step in sync with the poses; recording order does not matter and no re-recording is needed.
 
 ---
 
 ## 8. Recording Physics & Loading in MMD
 
-Under **Finishing → Physics**, MoAwase simulates hair, skirts, and ribbons with Bullet and bakes them into a separate `.vmd`:
+Under **Finishing → Physics**, bake Bullet simulation for hair, skirts, and ribbons into a standalone `.vmd`:
 
-1. Finish converting the motion.
-2. Click **Record physics**. Simulation time scales with length and dynamic rigid body count (usually a minute or two for a whole song, using several CPU cores). Switching versions needs no new recording.
-3. Adjust **Tolerance (`0–20 mm`, default `5 mm`; `0` keeps every frame)** afterwards, or click **Finest (`1 mm`)**, **Fine (`2 mm`)**, **Standard (`5 mm`)**, **Fewer (`10 mm`)** or **Fewest (`20 mm`)**, then click **Reduce physics again**; nothing needs to be recorded again. For settings you have just used, the button becomes **Switch to this version**. The *Held* version ignores it: it has a key for every drawing.
-   - Physics is computed at 60 frames a second. That makes it smoother, not slower, and it stays accurate when MMD plays at 60 fps.
-   - Across cuts and teleports, hair and skirts move along with the dancer instead of being flung about. The live preview does the same.
-   - **Gravity** (default `9.8`) and **Direction** (default X `0`, Y `-1`, Z `0`, which is down): the same two settings as in MMD's gravity dialog, so you can copy the numbers over.
-     - A lower value floats more, a higher one hangs more; `0` is weightless, and a negative value turns gravity around.
-     - Seen from the front, +X is right, +Y is up and +Z is away from you. With X at `0.3`, for example, hair and skirts lean to the right. Only the direction counts, not its length.
-     - The preview follows at once; recorded physics changes when you record again. MMD's gravity *noise* has no counterpart here.
-4. The preview then plays the recording. When you are happy with it, click **Save physics**. Once saved, the status line says which naming mode the bones use (see **Check bone names**); if nothing was renamed, it works with the original model. Physics is a file of its own and is reduced separately, so any combination works:
+1. Complete motion conversion.
+2. Click **Record physics** (typically 1–2 minutes for a full song across multiple CPU cores). Switching motion versions requires no re-recording.
+3. Adjust **Tolerance** (`0–20 mm`, default `5 mm`; `0` keeps every frame) or pick **Finest (`1 mm`)**, **Fine (`2 mm`)**, **Standard (`5 mm`)**, **Fewer (`10 mm`)**, or **Fewest (`20 mm`)**, then click **Reduce physics again** without re-simulating (recent values show **Switch to this version**). Ignored by **Held**, which keys every drawing.
+   - Physics simulates at 60 fps—same playback speed, smoother motion, and suited to 60 fps playback in MMD.
+   - Across cuts and teleports, hair and skirts follow cleanly instead of flinging out (same in live preview).
+   - **Gravity** (default `9.8`) and **Direction** (default X `0`, Y `-1`, Z `0`, downward) mirror MMD's gravity settings so values copy over directly:
+     - Lower floats more, higher hangs heavier, `0` is weightless, negative inverts gravity.
+     - Viewed from the front: `+X` right, `+Y` up, `+Z` away (e.g. X = `0.3` leans cloth right); only direction matters, not vector length.
+     - Preview updates immediately; recorded physics requires **Record again**. MMD's gravity *noise* has no equivalent.
+4. Check the preview and click **Save physics**. The status line notes the bone-naming mode (see [Section 9](#9-checking--fixing-bone-names)). If no bone needs a new name, the file works with your target model as is; otherwise it contains the new names and must be used with the renamed copy from **Save model copy**. Motion and physics reduce independently and mix freely:
 
-   | You want | Do this |
+   | Combination | Steps |
    | --- | --- |
-   | Full motion + reduced physics | Select *Full* and save the VMD; physics follows its own tolerance, so just click **Save physics** |
-   | Reduced motion + full physics | Select *Reduced* and save the VMD; set the physics tolerance to `0` |
-   | Held motion + physics held with it | Select *Held* and save both |
+   | Full motion + reduced physics | Select **Full** and click **Save VMD**; keep physics **Tolerance** and click **Save physics** |
+   | Reduced motion + full physics | Select **Reduced** and click **Save VMD**; set physics **Tolerance** to `0` and save |
+   | Held motion + synced held physics | Select **Held**, then save both VMD and physics |
 
-5. **Loading in MMD**: Load your converted dance `.vmd` first, move the timeline to **frame 0**, then drop the physics `.vmd` onto the same model.
-   - Each recorded keyframe sets MMD's physics-off marker, designed to turn off live MMD physics only for those recorded bones so playback stays identical every run.
+5. **Load in MMD**: Load the converted dance `.vmd` first, return to **frame 0**, then drop the physics `.vmd` onto the same model.
+   - Every recorded keyframe writes MMD's physics-off flag so loading it over the dance disables live physics on those bones alone, yielding repeatable playback and renders.
 
 ### Avoid moving cloth
 
-Physics carries skirts and capes around, and the usual clipping avoidance does not know where they are. Click **Finishing → Physics → Avoid moving cloth**, and hands and arms stay clear of where the cloth really goes.
+Standard clipping avoidance cannot track physics-driven skirts or capes. Click **Finishing → Physics → Avoid moving cloth** to keep hands and arms clear of simulated cloth positions.
 
-- Physics is recorded first if there is no recording yet; otherwise the existing one is used.
-- Only the arms change; body and feet stay the same. A hand resting on moving cloth does not tremble with it, at the price of sometimes sinking in a little.
-- The result is kept separately and **never replaces the earlier one**. Switch between **Still cloth** and **Moving cloth** above the save button: the one you see is the one you save. Saved physics works with both.
-- **Moving materials to avoid…** is a choice of its own. Skirts count by default; wings, tails and hair do not. Materials you have not changed follow the *Target model* page. After a change, click **Avoid cloth again**; the usual result is not affected.
-- “Hands in cloth: 18 → 0 frames” beside the button compares before and after. Legs passing through a skirt are not handled.
-- On some models the hands push the skirt away by themselves; other authors leave that collision out so that the skirt does not shake. Both work, and MoAwase never changes the physics settings of a model.
+- Records physics automatically if not yet recorded; otherwise reuses the existing recording.
+- Modifies arms only; body and feet remain identical. Hands resting on moving cloth do not jitter with it, at the trade-off of occasional slight penetration.
+- Kept separately so **the regular result is never overwritten**. Switch between **Still cloth** and **Moving cloth** above Save (the active one is saved); recorded physics works with both.
+- **Moving materials to avoid…** stores its own selection: skirts are enabled by default; wings, tails, and hair are excluded; unmodified materials inherit from **Target model**. After editing, click **Avoid cloth again** (regular results stay untouched).
+- `Hands in cloth: 18 → 0 frames` beside the button compares before and after; legs clipping skirts are not handled.
+- Works whether or not a model includes hand-to-skirt rigid-body collision; MoAwase never alters model physics parameters.
 
 > **Important notes**
-> - If the model has bone names MMD cannot read in VMD, a note stays at the lower left after recording until you save a renamed copy of the `.pmx` from there. Use that copy in MMD, and re-save the physics VMD if you change naming modes or edit names.
-> - **Verification status**: Physics recording has been checked against the file format and by reading it back and playing it inside MoAwase, but **has not yet been opened and verified inside MMD itself**. Please check results in MMD and report any issues.
+> - If the model contains bone names MMD cannot target in VMD, a notice stays at the lower left after recording until you export a renamed `.pmx` via **Save model copy**. Use that copy in MMD, and click **Save physics** again after changing naming modes or editing names.
+> - **Verification status**: Physics recording has been verified against the file format and by re-loading inside MoAwase, **not yet tested inside MMD itself**. If any recorded bone still jitters or stays motionless in MMD, verify you loaded the renamed model copy and report the issue.
 
 ---
 
 ## 9. Checking & Fixing Bone Names
 
-VMD stores bone names in a **15-byte Shift-JIS** field. Bones with names over 15 bytes, duplicates, empty names, non-Shift-JIS characters (such as simplified Chinese), or garbled encoding cannot be targeted by VMD tracks (especially physics tracks).
+VMD limits bone names to **15 bytes (Shift-JIS)**. Bones that exceed 15 bytes, duplicate another name, are empty, contain non-Shift-JIS characters (such as simplified Chinese), or are garbled cannot receive VMD tracks (especially recorded physics) in MMD.
 
 Open **Finishing → Physics → Check bone names** (available once a target model is loaded):
 
-- **Keep meaning** (default): Keeps side markers and numbering, without needless leading zeros (`HairFront_00_L_JNT` → `左HairFront_0`). If a name is too long, it is shortened in this order until it fits:
-  1. Underscores between words and before the number go: `里スカートA_10_0` → `里スカートA10_0`.
-  2. Katakana become half-width: `外スカート1_0_10` → `外ｽｶｰﾄ1_0_10`.
-  3. Letters are cut from the end of words. Underscores between numbers always stay.
+- **Keep meaning** (default): Preserves side markers and numbering while stripping redundant leading zeros (`HairFront_00_L_JNT` → `左HairFront_0`). Overlong names shorten in order until they fit:
+  1. Remove underscores between words and before numbers: `里スカートA_10_0` → `里スカートA10_0`.
+  2. Convert katakana to half-width: `外スカート1_0_10` → `外ｽｶｰﾄ1_0_10`.
+  3. Trim characters from word ends (underscores between numbers always stay).
 
-  Only names MMD cannot use are changed. Bones that differ only in side or number belong together: if one of them is too long, all of them change, so they still look alike; the list marks these “One like it is too long”. Simplified Chinese characters become Shift-JIS kanji, and common mojibake is repaired.
-- **Match MMD Tools**: Produces the exact names generated by Blender MMD Tools 4.5.13 *"Fix Bone Issues"* when matching Blender workflows.
-- Any new name in the table can be edited manually with live validation.
-- Click **Save model copy** to write a `.pmx` that is **byte-identical except for bone names**; the original file is never altered.
-- **Where to save**: Save the copy in the **same folder as the target model** so MMD can locate its textures.
+  Only names MMD cannot use are changed. Bones differing only in side or number form a group: if one exceeds the limit, the whole group updates consistently (marked **One like it is too long**). Simplified Chinese converts to Shift-JIS kanji, and common mojibake is repaired.
+- **Match MMD Tools**: Produces the exact names of Blender MMD Tools 4.5.13 *"Fix Bone Issues"* for Blender round-tripping.
+- Any **New name** in the table can be edited manually with live validation for empty, overlong, unsupported, or duplicate names.
+- Click **Save model copy** to export a `.pmx` **byte-identical except for bone names**; the original model is never altered.
+- **Save location**: Save in the **target model's original folder** so MMD resolves textures properly.
 
 ---
 
 ## 10. FAQ
 
 **Q: How do I update MoAwase?**
-Click **Check for updates** next to the version number at the bottom of the settings. If there is a new version, you see what changed; **Update and reopen** then downloads it, verifies it, and replaces the program. Settings and recent files are kept. With an unsaved result, MoAwase does not reopen by itself: save first, then click **Reopen**. This is the only time MoAwase goes online, and your files are never uploaded. If GitHub cannot be reached, download the package elsewhere and replace `MoAwase.exe` yourself. It also cannot update itself in a folder that it may not write to, such as `Program Files`; move it elsewhere first.
+Click **Check for updates** beside the version number at the bottom of the sidebar. When an update is found, review the notes and click **Update and reopen** to download, verify, and replace the binary while preserving settings and recent files (if unsaved results exist, save first, then click **Reopen**). MoAwase connects to GitHub only here and never uploads your files. If GitHub is unreachable, download the archive elsewhere and replace `MoAwase.exe` manually; if placed in a write-protected folder such as `Program Files`, move it first.
 
 **Q: Can I stop a conversion halfway?**
-Yes. While something is being worked out, the main button in the lower left corner reads **Cancel**. Your files and any earlier result stay as they were.
+Yes. During computation (converting, reducing, stepping, recording physics, or avoiding moving cloth), the lower-left main button becomes **Cancel**. Files and prior results stay untouched.
 
 **Q: What if I close the window before saving?**
-MoAwase asks first. Motions, models, and projects that you opened can never be replaced by a saved file.
+MoAwase prompts before closing. Opened motions, models, and projects are protected and can never be overwritten by a save.
 
 **Q: "Most bones in this motion are missing from the source model"?**
-Fewer than half of the VMD's bone tracks exist in your chosen source model. Verify that you picked the right source model (and not an accessory/stage `.pmx`).
+Fewer than half of the VMD's bone tracks exist in the chosen **Source model**. Verify you selected the right source model (not an accessory or stage `.pmx`).
 
 **Q: The model name under Motion turned orange ("differs from source")—is that an error?**
-No, it is only a reminder. Edits, outfit swaps, or renamed versions of the same base body usually work fine.
+No, only a reminder. Edits, outfit swaps, or renamed variants of the same base body with matching bone structure normally convert fine.
 
 **Q: "Not a PMX model" or "Missing required bones"?**
-Only `.pmx` is supported—convert `.pmd` to `.pmx` in PmxEditor first. Ensure the model has standard Japanese bone names (`センター`, `下半身`, `上半身`, `頭`, `足`, `ひざ`, `足首`, `腕`, `ひじ`, `手首`).
+Only `.pmx` is supported—convert `.pmd` to `.pmx` in PmxEditor first. For missing bones, check the required standard Japanese bone names under [Model & Bone Requirements](#model--bone-requirements).
 
 **Q: Hands still clip into a skirt or coat.**
-Open **Settings → Hands → Avoided materials…**. Wide skirts and loose outerwear are gray (ignored) by default—click them to turn them **blue**, close the dialog, and click **Convert again**. If a very loose skirt still lets hands pass through, increase **Cloth swing** in that dialog.
+Open **Settings → Hands → Avoided materials…**. If the garment is gray (wide skirts and loose outerwear are ignored by default), click to turn it **blue**, close, and click **Convert again**; increase **Cloth swing** if a very loose skirt still passes through. For physics-driven skirts or capes, use [Avoid moving cloth](#avoid-moving-cloth).
 
 **Q: Hair or skirts clip through the body in preview or MMD.**
-Retargeting does not animate physics bones; MMD simulates them live. Enable **Physics** in **Result only** for a rough look, or use **Record physics** if you want baked keyframes. Always judge final cloth/hair behavior in MMD.
+Conversion does not simulate physics; MMD handles it live by default. For a quick preview, enable **Physics** in **Result only**; to bake motion, see [Section 8](#8-recording-physics--loading-in-mmd). Judge final behavior in MMD.
 
 **Q: Recorded physics VMD doesn't move anything in MMD.**
-Usually caused by bone names exceeding 15 Shift-JIS bytes or containing unsupported characters. Save a renamed copy of the model via **Check bone names**, load that copy in MMD, then re-save and load the physics VMD.
+Usually caused by bone names over 15 Shift-JIS bytes or containing unsupported characters. Export a renamed copy via **Check bone names** ([Section 9](#9-checking--fixing-bone-names)), load that copy in MMD, then re-save and load the physics VMD.
 
 **Q: Knees bend more than in the original dance.**
-Models with high heels or shorter legs bend their knees more to keep soles grounded. Try lowering **Tiptoe height** or raising **Hip height** slightly.
+Models with high heels or shorter legs bend their knees more to keep soles planted. Lower **Tiptoe height** or adjust **Hip height** under [Feet & Hips](#feet--hips).
 
 **Q: Why is the saved VMD larger than the original?**
-The default **Full** version writes dense frames. Run **Finishing → Keyframes → Reduce** and save the **Reduced** version for a much smaller, editable file.
+The default **Full** version writes near-every-frame keys. Run **Finishing → Keyframes → Reduce** and save the **Reduced** version to shrink file size and key count (see [Keyframe Reduction](#keyframe-reduction)).
 
 **Q: How do I reset saved settings and recent files?**
-Close MoAwase and delete the folder `%LOCALAPPDATA%\MoAwase`.
+Close MoAwase and delete `%LOCALAPPDATA%\MoAwase`.
 
 ---
 
 ## 11. Known Limitations
 
-- **Floor & prop poses**: Sitting, kneeling, lying down, and hands touching the floor are not specially solved—only foot height is preserved (motions on chairs or elevated stages keep their original elevation).
-- **Physics differences**: Retargeting does not simulate physics; Bullet preview and recorded physics will not match MMD frame-for-frame.
-- **Unretargeted tracks**: Keyframed skirt, hair, and accessory tracks are not retargeted; facial morphs are matched by name, and those the target lacks are left out.
-- **Multi-character boundaries**: Partners' hands respect each other, but body-to-body collisions and standing on a partner are not solved; extreme height differences (~2×) may prevent hands from reaching.
+- **Floor & prop poses**: Sitting, kneeling, lying down, and hand-to-floor contacts have no dedicated solver—only foot height is preserved (motions on chairs or elevated stages keep their original elevation).
+- **Physics differences**: Conversion does not simulate physics; Bullet preview and recorded physics do not match MMD frame-for-frame.
+- **Unretargeted tracks**: Keyframed skirt, hair, and accessory tracks are not retargeted; facial morphs match by name and morphs missing on the target are omitted.
+- **Multi-character boundaries**: Only hand contact and avoidance against a partner's body are solved—not body-to-body collisions or standing on a partner. Extreme height differences (~2×) may prevent hands from reaching.
 - **Chibi proportions**: Short-armed chibi models performing overhead reaches place arms beside the head rather than above it.
-- **Standard-bone baking**: Aside from `全ての親`, `センター`, `グルーブ`, and IK targets, bones receive rotation only—translations applied to upper body or arms by helper bones cannot transfer.
+- **Standard-bone baking**: Aside from `全ての親`, `センター`, `グルーブ`, and IK targets, bones receive rotation only; translations applied to upper body or arms by helper bones do not transfer.
 - **Camera & `.pmm` projects**:
-  - Framing is computed for 16:9 (9:16 Portrait is preview-only). Camera rigs that lag behind by physics are simulated too, but subtle handheld jitter will not match MMD frame by frame.
+  - Framing is solved for 16:9 (9:16 Portrait is preview-only). Physics-lagged camera rigs are simulated, but subtle handheld jitter does not match MMD frame-for-frame.
   - `.pmm` read/write supports MMD 9 format (`Polygon Movie maker 0002`) only.
-  - Recorded physics VMDs and exported `.pmm` projects have not yet been extensively verified inside MMD itself.
-- **Precision ceiling**: Automatic retargeting is designed for fast adaptation and cannot match a motion manually polished frame-by-frame for a single model.
+  - Recorded physics VMDs and exported `.pmm` projects have not yet been comprehensively verified inside MMD.
+- **Precision ceiling**: Automatic retargeting is built for rapid adaptation and cannot replace frame-by-frame manual polishing for a specific model.
