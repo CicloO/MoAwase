@@ -115,6 +115,7 @@ MoAwase places each file in the right slot based on its contents, and you can dr
 | **Keep face** | Automatic | Keeps the motion's own morphs other than lip sync. |
 | **Keep lip sync** | Automatic | Keeps the motion's own `あ い う え お ん` lip sync. |
 | **Keep gaze** | Automatic | Keeps the motion's own `両目`, `左目`, and `右目` rotations. |
+| **Gaze range** | 100% | How far the eyes turn; works without an expression file too. 100% matches it to both models, and 0% looks straight ahead. |
 
 - **The Keep switches follow your files**: Parts missing from the files stay as in the motion, and their switch turns on automatically. Parts missing from the motion come from the files, and their switch stays off. In both cases the switch is greyed out; you can choose only when both sides have that part, and the files are used by default.
 - Adding, removing, or replacing expression files, or changing these options, after a conversion takes effect right away without converting again. Click `×` to restore the motion's original expression.
@@ -122,6 +123,20 @@ MoAwase places each file in the right slot based on its contents, and you can dr
 - Morphs are matched by name. Morphs missing from the target model are skipped; the box shows how many are missing, and hovering over it lists their names.
 - If the expression file is longer than the motion, it is trimmed where the motion ends.
 - **Swapping expressions on the same model**: Click **Same as source** in **Target model**, load the expression file, and convert. All body keyframes remain untouched.
+- Eyes turn at different rates from model to model, and irises and eye openings differ in size, so the same `両目` keyframes can look too far or not far enough. Conversion adjusts them so the iris travels the same share of the eye as in the source motion.
+- On some models `両目` is driven by another bone such as `両目調整`. The eye keyframes are then written to the first bone in that chain.
+
+#### Expression strength
+
+The same morph keyframes can close the eyes too far, open them too wide, or move the brows too much or too little on another model. Conversion adjusts them so the eyelids, brows, and mouth move as far as in the source motion. Eyes that were closed still close completely, even when several morphs close them together.
+
+To fine-tune the result, click **Adjust expressions** after converting. The window lists the morphs the motion uses, grouped as in MMD: eyes, brows, mouth, and others.
+
+- Drag a group's slider to adjust the whole group, or a morph's slider to adjust just that one. The two multiply. Double-click a slider to return to 100%.
+- Click a morph's name to jump to the frame where it is strongest and zoom the preview in on the face.
+- Changes take effect right away without converting again. Closed eyes stay closed.
+- To turn off the automatic adjustment, clear **Match to the model**.
+- Changing the target model clears these adjustments.
 
 ### Hands
 
