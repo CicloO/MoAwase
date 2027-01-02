@@ -29,7 +29,7 @@ A standard conversion takes 3 files (expression, camera, and music are optional)
 | **Motion** | `.vmd`, `.vpd`, or `.pmm` | A character motion, pose file, or MMD project containing dancers and a camera |
 | **Source model** | `.pmx` | The model the motion was originally made for; it sets the reference for floor height, leg length, and hand contacts |
 | **Target model** | `.pmx` | The model you want to dance this motion |
-| **Expression** (optional) | `.vmd` | Replaces the motion's built-in expression; located in the **Person** card (see [Expression](#expression)) |
+| **Expression** (optional) | `.vmd` | Replaces the motion's built-in expression; can be split into expression, lip sync, and gaze files. Located in the **Person** card (see [Expression](#expression)) |
 | **Camera** (optional) | `.vmd` or `.pmm` | Reframed to match the target model's proportions |
 | **Music** (optional) | `.wav`, `.mp3`, `.ogg`, `.opus`, `.flac`, `.m4a`, `.aac` | Plays in preview for beat sync only; it is never written into saved files |
 
@@ -101,15 +101,24 @@ The left sidebar contains five collapsible cards: **Person**, **Camera**, **Proj
 
 ### Expression
 
-By default, the preview plays the expression stored in the motion file. To use a different expression, load an expression `.vmd` into **Expression** inside the **Person** card, or drop it onto the window—files containing only expressions are placed there automatically. In multi-character scenes, each dancer can have a separate expression file.
+By default, the preview plays the expression stored in the motion file. To use a different expression, drop the expression `.vmd` onto the window, or load it under **Expression** in the **Person** card. There are three slots, and you can fill just one or two of them:
+
+- **Expression**: Blinks, brows, blushes, and so on. If the file also contains lip sync or gaze, those are used too.
+- **Lip sync**: A separate lip sync file.
+- **Gaze**: A separate gaze file, meaning rotations of `両目`, `左目`, and `右目`.
+
+MoAwase places each file in the right slot based on its contents, and you can drop several files at once. When **Lip sync** or **Gaze** holds a file, the lip sync or gaze inside the **Expression** file is no longer used. In multi-character scenes, each dancer can have separate files.
 
 | Option | Default | What it does |
 | --- | --- | --- |
-| **Replace: Same name / All** | Same name | **Same name** replaces only morphs that exist in both files and keeps the motion's other morphs. **All** discards the motion's expression and uses only the expression file. |
-| **Keep lip sync** | Off | Keeps `あ い う え お ん` lip sync from the motion. If the motion has no lip sync, the expression file is used instead. |
-| **Keep gaze** | Off | Keeps `両目`, `左目`, and `右目` bone rotations from the motion. If they do not move in the motion, the expression file is used instead. |
+| **Replace: All / Same name** | All | In the parts being replaced, **All** keeps nothing from the motion and uses only the files. **Same name** also follows the files but keeps any of the motion's morphs that they do not contain. |
+| **Keep face** | Automatic | Keeps the motion's own morphs other than lip sync. |
+| **Keep lip sync** | Automatic | Keeps the motion's own `あ い う え お ん` lip sync. |
+| **Keep gaze** | Automatic | Keeps the motion's own `両目`, `左目`, and `右目` rotations. |
 
-- Adding, removing, or editing expression options after a conversion takes effect right away without converting again. Click `×` to restore the motion's original expression.
+- **The Keep switches follow your files**: Parts missing from the files stay as in the motion, and their switch turns on automatically. Parts missing from the motion come from the files, and their switch stays off. In both cases the switch is greyed out; you can choose only when both sides have that part, and the files are used by default.
+- Adding, removing, or replacing expression files, or changing these options, after a conversion takes effect right away without converting again. Click `×` to restore the motion's original expression.
+- Replacement covers all morphs, plus the rotation of the `両目`, `左目`, and `右目` bones. If any of these eye bones turns in the file, all three are replaced together.
 - Morphs are matched by name. Morphs missing from the target model are skipped; the box shows how many are missing, and hovering over it lists their names.
 - If the expression file is longer than the motion, it is trimmed where the motion ends.
 - **Swapping expressions on the same model**: Click **Same as source** in **Target model**, load the expression file, and convert. All body keyframes remain untouched.
@@ -375,7 +384,7 @@ The VMD format limits each bone name to **15 bytes (Shift-JIS)**. If your target
 
 Once a target model is loaded, open **Finishing → Physics → Check bone names**:
 
-- **Keep meaning** (default): Preserves side markers and numbering while stripping needless leading zeros (for example, `HairFront_00_L_JNT` → `左HairFront_0`). If a name is still too long, MoAwase shortens it in this order and stops as soon as it fits:
+- **Keep meaning** (default): Preserves side markers and numbering while stripping needless leading zeros (for example, `HairFront_00_L_JNT` → `HairFront_0_L`). Sides follow the original name: `左` / `右` stay as they are, `L` / `R` stay in place, and `Left` / `Right` are shortened to `L` / `R`. If a name is still too long, MoAwase shortens it in this order and stops as soon as it fits:
   1. Remove underscores between words and before numbers: `里スカートA_10_0` → `里スカートA10_0`.
   2. Convert katakana to half-width: `外スカート1_0_10` → `外ｽｶｰﾄ1_0_10`.
   3. Trim characters from word ends (underscores between numbers always stay).
